@@ -1,0 +1,307 @@
+{
+  "entities": {
+    "AdminMember": {
+      "title": "AdminMember",
+      "description": "Authorized TJ Herbs administrator membership record.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 200 },
+        "role": { "type": "string", "enum": ["admin", "super_admin"] },
+        "addedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role", "addedAt"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Catalogue product with custom size variations, stock, imagery, and regulatory metadata.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 180 },
+        "slug": { "type": "string", "minLength": 2, "maxLength": 180 },
+        "category": { "type": "string", "enum": ["herbal_medicine", "beauty_skincare", "perfumes_fragrances"] },
+        "subcategory": { "type": "string", "maxLength": 80 },
+        "brand": { "type": "string", "maxLength": 100 },
+        "shortDescription": { "type": "string", "maxLength": 320 },
+        "description": { "type": "string", "maxLength": 5000 },
+        "price": { "type": "number" },
+        "compareAtPrice": { "type": "number" },
+        "sku": { "type": "string", "maxLength": 80 },
+        "status": { "type": "string", "enum": ["draft", "published", "archived"] },
+        "featured": { "type": "boolean" },
+        "bestSeller": { "type": "boolean" },
+        "newArrival": { "type": "boolean" },
+        "specialOffer": { "type": "boolean" },
+        "isDemo": { "type": "boolean" },
+        "isSuggested": { "type": "boolean" },
+        "reviewStatus": { "type": "string", "enum": ["pending_review", "approved", "rejected"] },
+        "researchSource": { "type": "string", "maxLength": 400 },
+        "images": { "type": "array", "description": "Up to 10 image URLs or media references." },
+        "variations": { "type": "array", "description": "Up to 20 custom size variations." },
+        "totalStock": { "type": "number" },
+        "ingredients": { "type": "string", "maxLength": 2000 },
+        "usageDirections": { "type": "string", "maxLength": 2000 },
+        "warnings": { "type": "string", "maxLength": 1500 },
+        "regulatoryInfo": { "type": "string", "maxLength": 500 },
+        "specifications": { "type": "array", "description": "Up to 12 key/value specifications." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "slug", "category", "description", "price", "sku", "status", "featured", "bestSeller", "newArrival", "specialOffer", "isDemo", "images", "variations", "totalStock", "createdAt", "updatedAt"]
+    },
+    "ProductMedia": {
+      "title": "ProductMedia",
+      "description": "Uploaded compressed product image asset stored separately from product documents.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productId": { "type": "string", "maxLength": 128 },
+        "mimeType": { "type": "string", "enum": ["image/jpeg", "image/png", "image/webp"] },
+        "dataUrl": { "type": "string", "maxLength": 350000 },
+        "alt": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "mimeType", "dataUrl", "alt", "createdAt"]
+    },
+    "DeliveryZone": {
+      "title": "DeliveryZone",
+      "description": "Configurable delivery option and fee structure managed by admins.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "type": { "type": "string", "enum": ["local", "nationwide", "pickup", "custom"] },
+        "states": { "type": "array", "description": "Up to 37 state names." },
+        "fee": { "type": "number" },
+        "freeAbove": { "type": "number" },
+        "estimatedDays": { "type": "string", "maxLength": 80 },
+        "notes": { "type": "string", "maxLength": 300 },
+        "active": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "type", "states", "fee", "active", "updatedAt"]
+    },
+    "Coupon": {
+      "title": "Coupon",
+      "description": "Promotional discount code managed by admins.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "minLength": 3, "maxLength": 32, "pattern": "^[A-Z0-9_\\-]+$" },
+        "type": { "type": "string", "enum": ["percent", "fixed"] },
+        "value": { "type": "number" },
+        "minOrderAmount": { "type": "number" },
+        "maxUses": { "type": "number" },
+        "usageCount": { "type": "number" },
+        "startsAt": { "type": "string", "maxLength": 40 },
+        "endsAt": { "type": "string", "maxLength": 40 },
+        "description": { "type": "string", "maxLength": 240 },
+        "active": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "type", "value", "minOrderAmount", "usageCount", "active", "updatedAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer or guest order record with delivery details and payment verification status.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderNumber": { "type": "string", "minLength": 6, "maxLength": 40 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "isGuest": { "type": "boolean" },
+        "customerName": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "customerEmail": { "type": "string", "minLength": 5, "maxLength": 200 },
+        "customerPhone": { "type": "string", "minLength": 7, "maxLength": 40 },
+        "deliveryAddress": { "type": "string", "minLength": 3, "maxLength": 400 },
+        "deliveryState": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "deliveryCity": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "deliveryInstructions": { "type": "string", "maxLength": 500 },
+        "deliveryZoneName": { "type": "string", "maxLength": 120 },
+        "deliveryType": { "type": "string", "enum": ["local", "nationwide", "pickup", "custom"] },
+        "items": { "type": "array", "description": "Up to 50 ordered line items." },
+        "subtotal": { "type": "number" },
+        "discountAmount": { "type": "number" },
+        "couponCode": { "type": "string", "maxLength": 32 },
+        "deliveryFee": { "type": "number" },
+        "totalAmount": { "type": "number" },
+        "currency": { "type": "string", "enum": ["NGN"] },
+        "status": {
+          "type": "string",
+          "enum": ["Pending Payment", "Payment Confirmed", "Processing", "Ready for Dispatch", "Shipped", "Delivered", "Cancelled"]
+        },
+        "paymentMethod": { "type": "string", "enum": ["paystack", "whatsapp_enquiry", "manual_transfer"] },
+        "paymentStatus": { "type": "string", "enum": ["Pending", "Verification Submitted", "Paid", "Failed", "Refunded"] },
+        "paymentReference": { "type": "string", "maxLength": 120 },
+        "adminNotes": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "orderNumber", "userId", "isGuest", "customerName", "customerEmail", "customerPhone", "deliveryAddress", "deliveryState", "deliveryCity", "deliveryZoneName", "deliveryType", "items", "subtotal", "discountAmount", "deliveryFee", "totalAmount", "currency", "status", "paymentMethod", "paymentStatus", "createdAt", "updatedAt"]
+    },
+    "OrderTracking": {
+      "title": "OrderTracking",
+      "description": "Public non-PII status tracker keyed by exact orderNumber.",
+      "type": "object",
+      "properties": {
+        "orderNumber": { "type": "string", "minLength": 6, "maxLength": 40, "pattern": "^[A-Z0-9\\-]+$" },
+        "status": {
+          "type": "string",
+          "enum": ["Pending Payment", "Payment Confirmed", "Processing", "Ready for Dispatch", "Shipped", "Delivered", "Cancelled"]
+        },
+        "paymentStatus": { "type": "string", "enum": ["Pending", "Verification Submitted", "Paid", "Failed", "Refunded"] },
+        "itemCount": { "type": "number" },
+        "totalAmount": { "type": "number" },
+        "deliveryType": { "type": "string", "enum": ["local", "nationwide", "pickup", "custom"] },
+        "deliveryState": { "type": "string", "maxLength": 80 },
+        "estimatedDelivery": { "type": "string", "maxLength": 100 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderNumber", "status", "paymentStatus", "itemCount", "totalAmount", "deliveryType", "deliveryState", "createdAt", "updatedAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private customer account profile containing PII, addresses, and wishlist.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 200 },
+        "displayName": { "type": "string", "maxLength": 140 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "addresses": { "type": "array", "description": "Up to 5 saved delivery addresses." },
+        "wishlistIds": { "type": "array", "description": "Up to 50 saved product IDs." },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "addresses", "wishlistIds", "createdAt", "updatedAt"]
+    },
+    "Review": {
+      "title": "Review",
+      "description": "Customer product review moderated by administrators before publication.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productId": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "authorName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "rating": { "type": "number" },
+        "title": { "type": "string", "maxLength": 140 },
+        "comment": { "type": "string", "minLength": 5, "maxLength": 1500 },
+        "verifiedPurchase": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "productId", "userId", "authorName", "rating", "comment", "verifiedPurchase", "status", "createdAt"]
+    },
+    "NewsletterSubscriber": {
+      "title": "NewsletterSubscriber",
+      "description": "Newsletter subscription email record.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "minLength": 5, "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "createdAt"]
+    },
+    "ContactMessage": {
+      "title": "ContactMessage",
+      "description": "Customer contact enquiry submitted via Contact Us page.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "email": { "type": "string", "minLength": 5, "maxLength": 200 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "subject": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "message": { "type": "string", "minLength": 5, "maxLength": 3000 },
+        "status": { "type": "string", "enum": ["new", "read", "replied"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "email", "subject", "message", "status", "createdAt"]
+    },
+    "StoreSettings": {
+      "title": "StoreSettings",
+      "description": "Public CMS and store configuration managed by admins.",
+      "type": "object",
+      "properties": {
+        "brandName": { "type": "string", "maxLength": 100 },
+        "announcementText": { "type": "string", "maxLength": 220 },
+        "announcementEnabled": { "type": "boolean" },
+        "heroHeadline": { "type": "string", "maxLength": 160 },
+        "heroSubtext": { "type": "string", "maxLength": 420 },
+        "heroImageUrl": { "type": "string", "maxLength": 600 },
+        "categoryImages": { "type": "object" },
+        "aboutTitle": { "type": "string", "maxLength": 160 },
+        "aboutBody": { "type": "string", "maxLength": 4000 },
+        "aboutImageUrl": { "type": "string", "maxLength": 600 },
+        "whatsappNumber": { "type": "string", "maxLength": 30 },
+        "contactEmail": { "type": "string", "maxLength": 200 },
+        "contactPhone": { "type": "string", "maxLength": 40 },
+        "businessAddress": { "type": "string", "maxLength": 300 },
+        "businessHours": { "type": "string", "maxLength": 160 },
+        "instagramUrl": { "type": "string", "maxLength": 300 },
+        "facebookUrl": { "type": "string", "maxLength": 300 },
+        "tiktokUrl": { "type": "string", "maxLength": 300 },
+        "shippingPolicy": { "type": "string", "maxLength": 4000 },
+        "returnsPolicy": { "type": "string", "maxLength": 4000 },
+        "privacyPolicy": { "type": "string", "maxLength": 4000 },
+        "termsPolicy": { "type": "string", "maxLength": 4000 },
+        "bankTransferInstructions": { "type": "string", "maxLength": 1000 },
+        "analyticsConsentText": { "type": "string", "maxLength": 400 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["brandName", "heroHeadline", "heroSubtext", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminMember" },
+      "description": "Authorized admin role records."
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Storefront product catalogue with variations."
+    },
+    "/productMedia/{mediaId}": {
+      "schema": { "$ref": "#/entities/ProductMedia" },
+      "description": "Uploaded compressed product images."
+    },
+    "/deliveryZones/{zoneId}": {
+      "schema": { "$ref": "#/entities/DeliveryZone" },
+      "description": "Admin-configured delivery fees and pickup zones."
+    },
+    "/coupons/{couponId}": {
+      "schema": { "$ref": "#/entities/Coupon" },
+      "description": "Promotional coupon codes."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Customer and guest orders with delivery info."
+    },
+    "/orderTracking/{orderNumber}": {
+      "schema": { "$ref": "#/entities/OrderTracking" },
+      "description": "Non-PII order status lookup keyed by orderNumber."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private customer profiles, addresses, and wishlists."
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/Review" },
+      "description": "Moderated product reviews."
+    },
+    "/newsletter/{subscriberId}": {
+      "schema": { "$ref": "#/entities/NewsletterSubscriber" },
+      "description": "Newsletter subscribers."
+    },
+    "/contactMessages/{messageId}": {
+      "schema": { "$ref": "#/entities/ContactMessage" },
+      "description": "Contact form enquiries."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/StoreSettings" },
+      "description": "Public storefront CMS and policy settings."
+    }
+  }
+}

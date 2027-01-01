@@ -1,0 +1,6 @@
+{
+  "name": "TJ Herbs",
+  "description": "Premium e-commerce storefront for herbal medicine, beauty & skincare essentials, and fine fragrances with custom size variations, Paystack checkout, customer accounts, and a full admin dashboard.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
