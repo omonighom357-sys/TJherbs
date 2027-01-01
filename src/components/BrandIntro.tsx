@@ -1,8 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 
-const INTRO_SESSION_KEY = 'tj_herbs_intro_seen_v1';
-
 interface BrandIntroProps {
   onComplete?: () => void;
 }
@@ -13,18 +11,13 @@ export const BrandIntro: React.FC<BrandIntroProps> = ({ onComplete }) => {
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
       if (window.location.pathname.startsWith('/admin')) return false;
       if (window.location.pathname.startsWith('/order-confirmation')) return false;
-      return sessionStorage.getItem(INTRO_SESSION_KEY) !== '1';
+      return true;
     } catch {
-      return false;
+      return true;
     }
   });
 
   const dismiss = () => {
-    try {
-      sessionStorage.setItem(INTRO_SESSION_KEY, '1');
-    } catch {
-      // ignore storage errors
-    }
     setVisible(false);
     onComplete?.();
   };
